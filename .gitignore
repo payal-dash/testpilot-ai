@@ -1,0 +1,28 @@
+# Environment / secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build / coverage
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.coverage
+allure-results/
+allure-report/

@@ -1,0 +1,12 @@
+from fastapi import FastAPI
+from app.config import SUPABASE_URL, GROQ_API_KEY
+
+app = FastAPI(title="TestPilot AI", version="0.1.0")
+
+@app.get("/health")
+def health():
+    return {
+        "status": "ok",
+        "supabase_configured": bool(SUPABASE_URL),
+        "groq_configured": bool(GROQ_API_KEY),
+    }
