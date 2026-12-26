@@ -49,3 +49,42 @@ def analyze_requirements(text: str) -> dict:
             "summary": "AI response could not be parsed as JSON.",
             "raw": content,
         }
+
+def generate_test_cases(requirement_text: str) -> list:
+    """Ask Groq to generate structured test cases for a requirement."""
+    system_prompt = (
+        "You are a senior QA engineer. Given a software requirement, generate concrete test cases. "
+        "Return ONLY valid JSON (no markdown fences) as a JSON array with this shape:\n"
+        "[\n"
+        '  {"title": "...", "steps": "1. ...\\n2. ...", "expected_result": "..."}\n'
+        "]\n"
+        "Generate 2 to 5 test cases per requirement, covering positive, negative, and edge cases. "
+        "Keep steps practical and verifiable."
+    )
+
+    response = client.chat.completions.create(
+        model=MODEL,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": requirement_text},
+        ],
+        temperature=0.2,
+    )
+
+    content = response.choices[0].message.content.strip()
+
+    if content.startswith("```"):
+        content = content.split("```")[1]
+        if content.startswith("json"):
+            content = content[4:]
+        content = content.strip()
+
+    try:
+        data = json.loads(content)
+        if isinstance(data, list):
+            return data
+        if isinstance(data, dict) and "test_cases" in data:
+            return data["test_cases"]
+        return []
+    except json.JSONDecodeError:
+        return []
